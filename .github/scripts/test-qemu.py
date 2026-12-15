@@ -53,31 +53,31 @@ def main():
 
         # Test 1: Binary exists and is executable
         print("Test 1: Checking binary exists...")
-        child.sendline(b"test -x /usr/bin/shellhub-agent && echo TEST1_PASS || echo TEST1_FAIL")
+        child.sendline(b'test -x /usr/bin/shellhub && echo TEST1_""PASS || echo TEST1_""FAIL')
         child.expect(b"TEST1_(PASS|FAIL)", timeout=TIMEOUT_CMD)
         if child.match.group(1) == b"PASS":
-            print("  PASS: /usr/bin/shellhub-agent exists and is executable")
+            print("  PASS: /usr/bin/shellhub exists and is executable")
             tests_passed += 1
         else:
-            print("  FAIL: /usr/bin/shellhub-agent not found or not executable")
+            print("  FAIL: /usr/bin/shellhub not found or not executable")
 
         child.expect(b"#", timeout=TIMEOUT_CMD)
 
         # Test 2: Binary runs (--version or --help)
         print("Test 2: Checking binary runs...")
-        child.sendline(b"shellhub-agent --version && echo TEST2_PASS || echo TEST2_FAIL")
+        child.sendline(b'shellhub --version | grep -q "version: v" && echo TEST2_""PASS || echo TEST2_""FAIL')
         child.expect(b"TEST2_(PASS|FAIL)", timeout=TIMEOUT_CMD)
         if child.match.group(1) == b"PASS":
-            print("  PASS: shellhub-agent --version works")
+            print("  PASS: shellhub --version reports a version")
             tests_passed += 1
         else:
-            print("  FAIL: shellhub-agent --version failed")
+            print("  FAIL: shellhub --version did not report a version")
 
         child.expect(b"#", timeout=TIMEOUT_CMD)
 
         # Test 3: Init script installed
         print("Test 3: Checking init script...")
-        child.sendline(b"test -f /etc/init.d/S42shellhub && echo TEST3_PASS || echo TEST3_FAIL")
+        child.sendline(b'test -f /etc/init.d/S42shellhub && echo TEST3_""PASS || echo TEST3_""FAIL')
         child.expect(b"TEST3_(PASS|FAIL)", timeout=TIMEOUT_CMD)
         if child.match.group(1) == b"PASS":
             print("  PASS: /etc/init.d/S42shellhub exists")
