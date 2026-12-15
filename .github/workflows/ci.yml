@@ -10,52 +10,10 @@ on:
       - '.github/**'
 
 permissions:
-  contents: write
-  pull-requests: write
+  contents: read
 
 jobs:
-  update-hash:
-    runs-on: ubuntu-latest
-    if: github.actor == 'renovate[bot]'
-
-    steps:
-      - name: Checkout PR
-        uses: actions/checkout@v4
-        with:
-          ref: ${{ github.head_ref }}
-          token: ${{ secrets.GITHUB_TOKEN }}
-
-      - name: Update hash
-        run: |
-          VERSION=$(grep "^SHELLHUB_VERSION" package/shellhub/shellhub.mk | cut -d= -f2 | tr -d '[:space:]')
-          URL="https://github.com/shellhub-io/shellhub/releases/download/v${VERSION}/shellhub-agent.tar.gz"
-
-          echo "Downloading ${URL}..."
-          curl -L -o /tmp/shellhub-agent.tar.gz "${URL}"
-
-          NEW_MD5=$(md5sum /tmp/shellhub-agent.tar.gz | awk '{print $1}')
-          CURRENT_MD5=$(awk '{print $2}' package/shellhub/shellhub.hash 2>/dev/null || echo "")
-          rm /tmp/shellhub-agent.tar.gz
-
-          if [ "$NEW_MD5" = "$CURRENT_MD5" ]; then
-            echo "Hash already up to date, skipping commit."
-            exit 0
-          fi
-
-          echo "md5  ${NEW_MD5}  shellhub-agent.tar.gz" > package/shellhub/shellhub.hash
-          echo "Hash file updated successfully!"
-
-      - name: Commit hash changes
-        run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add package/shellhub/shellhub.hash
-          git diff --staged --quiet || git commit -m "Update hash for new version"
-          git push
-
   build-and-test:
-    needs: [update-hash]
-    if: always() && (needs.update-hash.result == 'success' || needs.update-hash.result == 'skipped')
     runs-on: ubuntu-latest
     timeout-minutes: 120
 
@@ -117,20 +75,3 @@ jobs:
         with:
           name: qemu-test-logs
           path: /tmp/qemu-test.log
-
-  auto-merge:
-    needs: [build-and-test]
-    runs-on: ubuntu-latest
-    if: github.actor == 'renovate[bot]'
-
-    steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-
-      - name: Auto-approve
-        uses: hmarr/auto-approve-action@v4
-
-      - name: Auto-merge
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: gh pr merge ${{ github.event.pull_request.number }} --squash --auto

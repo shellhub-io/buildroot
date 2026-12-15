@@ -3,27 +3,33 @@
   "customManagers": [
     {
       "customType": "regex",
-      "fileMatch": ["^package/shellhub/shellhub\\.mk$"],
+      "managerFilePatterns": ["/^package/shellhub/shellhub\\.mk$/"],
       "matchStrings": [
         "SHELLHUB_VERSION = (?<currentValue>\\d+\\.\\d+\\.\\d+)"
       ],
-      "datasourceTemplate": "github-tags",
+      "datasourceTemplate": "github-releases",
       "depNameTemplate": "shellhub-io/shellhub",
-      "versioningTemplate": "semver"
+      "extractVersionTemplate": "^v(?<version>.*)$"
+    },
+    {
+      "customType": "regex",
+      "managerFilePatterns": ["/^package/shellhub/shellhub\\.hash$/"],
+      "matchStrings": [
+        "# shellhub-io/shellhub (?<currentValue>v\\d+\\.\\d+\\.\\d+)\\nsha256\\s+(?<currentDigest>[a-f0-9]{64})\\s+shellhub-agent\\.tar\\.gz"
+      ],
+      "datasourceTemplate": "github-release-attachments",
+      "depNameTemplate": "shellhub-io/shellhub"
     }
   ],
   "packageRules": [
     {
-      "matchPackageNames": [
-        "*"
-      ],
+      "matchPackageNames": ["*"],
       "enabled": false
     },
     {
-      "matchPackageNames": [
-        "shellhub-io/shellhub"
-      ],
-      "enabled": true
+      "matchPackageNames": ["shellhub-io/shellhub"],
+      "enabled": true,
+      "automerge": true
     }
   ]
 }
